@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đo số đo bằng camera</title>
+<meta name="claude:search" content="Trang quét cơ thể để đo số đo quần áo bằng camera. Khách nhập chiều cao, đứng trước camera rồi xoay lần lượt 8 góc theo vòng chỉ dẫn; trang tự chụp khi đứng đúng góc và đứng yên, sau đó tính vòng ngực, eo, hông, vóc dáng và gợi ý size. Có chế độ người giả lập để thử không cần camera.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+</head>
+<body>
+<header class="bar">
+  <span class="brand">fitsize</span>
+  <span class="bar-note" id="barNote">Đo số đo bằng camera</span>
+</header>
+
+<main>
+  <!-- Bước 1: chuẩn bị -->
+  <section id="setup" class="screen">
+    <div class="setup-grid">
+      <div>
+        <h1>Đứng trước camera, xoay 8 góc, có số đo</h1>
+        <p class="lead">Trang tự chụp khi bạn đứng đúng góc và đứng yên khoảng một giây, rồi ghép bóng người từ 8 phía để tính vòng ngực, eo, hông.</p>
+        <ol class="steps">
+          <li><b>Dựng điện thoại cố định</b> ngang hông, cách 2 tới 3 mét, thấy trọn từ đầu tới chân.</li>
+          <li><b>Mặc đồ ôm sát</b>, buộc tóc gọn, nền phía sau càng trơn càng tốt.</li>
+          <li><b>Đứng thẳng, hai chân rộng bằng vai</b>, dang hai tay chếch xuống khoảng 45 độ.</li>
+          <li><b>Xoay sang trái của bạn</b> mỗi lần một góc theo lời nhắc, nghe tiếng bíp thì xoay tiếp.</li>
+        </ol>
+      </div>
+      <form id="setupForm" class="panel">
+        <label>Chiều cao (cm)
+          <input id="height" type="number" inputmode="decimal" min="100" max="230" step="0.5" value="165" required>
+        </label>
+        <label>Giới tính (để phân loại vóc dáng)
+          <select id="gender">
+            <option value="female">Nữ</option>
+            <option value="male">Nam</option>
+          </select>
+        </label>
+        <label>Loại đồ
+          <select id="garment">
+            <option value="top">Áo</option>
+            <option value="bottom">Quần, chân váy</option>
+            <option value="dress">Đầm liền</option>
+          </select>
+        </label>
+        <label class="check"><input id="voiceOn" type="checkbox" checked> Đọc lời nhắc thành tiếng</label>
+        <button id="startCam" type="submit" class="primary" disabled>Bắt đầu quét bằng camera</button>
+        <button id="startSim" type="button">Chạy thử với người giả lập</button>
+        <p id="modelStatus" class="status">Đang chuẩn bị…</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Bước 2: quét -->
+  <section id="scan" class="screen hide">
+    <div class="scan-grid">
+      <div class="stage-wrap">
+        <canvas id="stage"></canvas>
+        <video id="video" playsinline muted class="hide"></video>
+      </div>
+      <aside class="guide">
+        <p class="step-count" id="stepCount">Góc 1/8</p>
+        <p class="pose-name" id="poseName">Nhìn thẳng vào camera</p>
+        <svg id="dial" class="dial" aria-label="Vòng chỉ góc xoay"></svg>
+        <p class="hint" id="hint" aria-live="polite">Đứng vào giữa khung hình.</p>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="row">
+          <button id="undoBtn" type="button">Chụp lại góc trước</button>
+          <button id="stopBtn" type="button">Dừng</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Bước 3: kết quả -->
+  <section id="result" class="screen hide">
+    <div class="result-head">
+      <div>
+        <h2 id="sizeTitle">Size gợi ý</h2>
+        <p id="sizeNote" class="lead"></p>
+      </div>
+      <div class="row">
+        <button id="againBtn" type="button" class="primary">Quét lại</button>
+      </div>
+    </div>
+    <div id="warnings" class="warnings"></div>
+    <div class="cards" id="cards"></div>
+
+    <h3>Mặt cắt ghép từ các góc</h3>
+    <p class="sub">Mỗi cặp đường mảnh là bề ngang bóng người nhìn từ một hướng. Phần tô màu là hình elip khớp với các bề ngang đó. Chu vi tính theo công thức Cauchy, giống thước dây ôm quanh người.</p>
+    <div class="sections" id="sections"></div>
+
+    <div class="two">
+      <div>
+        <h3>Chu vi thân theo độ cao</h3>
+        <svg id="profile" class="profile"></svg>
+      </div>
+      <div>
+        <h3>Vóc dáng</h3>
+        <p id="shape" class="shape"></p>
+        <h3>Bảng size đang dùng</h3>
+        <div class="scroll"><table id="sizeTable"></table></div>
+        <details>
+          <summary>Sửa bảng size</summary>
+          <p class="sub">Mỗi dòng: tên size, ngực, eo, hông (khoảng cm, ví dụ 84-88). Để trống số đo không dùng.</p>
+          <textarea id="chartText" rows="7" spellcheck="false"></textarea>
+          <button id="chartApply" type="button">Áp dụng</button>
+        </details>
+      </div>
+    </div>
+
+    <h3>Ảnh đã chụp</h3>
+    <div class="shots" id="shots"></div>
+
+    <details class="calib">
+      <summary>So với thước dây (để hiệu chỉnh)</summary>
+      <p class="sub">Nhập số đo thật bằng thước dây để xem chênh lệch. Dữ liệu này giúp chỉnh thuật toán sau này.</p>
+      <div class="tape">
+        <label>Ngực <input id="tapeChest" type="number" inputmode="decimal" step="0.5"></label>
+        <label>Eo <input id="tapeWaist" type="number" inputmode="decimal" step="0.5"></label>
+        <label>Hông <input id="tapeHip" type="number" inputmode="decimal" step="0.5"></label>
+      </div>
+      <p id="tapeDiff" class="sub"></p>
+      <div class="row">
+        <button id="copyJson" type="button">Sao chép dữ liệu (JSON)</button>
+        <button id="saveJson" type="button">Tải file JSON</button>
+      </div>
+      <p id="copyNote" class="sub"></p>
+    </details>
+  </section>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

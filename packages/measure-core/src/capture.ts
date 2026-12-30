@@ -84,6 +84,8 @@ export class CaptureController {
   private holdStart: number | null = null;
   private lastYaw: number | null = null;
   private lastSeen = -Infinity;
+  /** Tốc độ xoay (độ/ms), làm mượt, để dự đoán góc ở khung sau. */
+  private velocity = 0;
 
   constructor(opts: CaptureOptions = {}) {
     this.opts = { ...DEFAULTS, ...opts };
@@ -95,7 +97,7 @@ export class CaptureController {
   get calibration(): YawCalibration | null { return this.calib; }
 
   reset(): void {
-    this.idx = 0; this.views = []; this.calib = null; this.window = []; this.holdStart = null; this.lastYaw = null; this.lastSeen = -Infinity;
+    this.idx = 0; this.views = []; this.calib = null; this.window = []; this.holdStart = null; this.lastYaw = null; this.lastSeen = -Infinity; this.velocity = 0;
   }
 
   /** Bỏ ảnh cuối và quay lại góc đó. */
@@ -126,14 +128,27 @@ export class CaptureController {
     }
 
     // Góc xoay: bám theo góc ở khung trước nếu vừa thấy người, nếu không lấy góc mục tiêu.
-    const prior = this.lastYaw != null && tMs - this.lastSeen < 600 ? this.lastYaw : target;
+    const recent = this.lastYaw != null && tMs - this.lastSeen < 600;
+    if (!recent) this.velocity = 0;
+    const dt = recent ? tMs - this.lastSeen : 0;
+    const prior = recent ? this.lastYaw! + this.velocity * dt : target;
     let yaw: number | null = null;
     if (this.calib) {
-      yaw = estimateYaw(frame, this.calib, { priorDeg: prior })?.yawDeg ?? null;
+      yaw = estimateYaw(frame, this.calib, {
+        priorDeg: prior,
+        biasTowardDeg: target,
+        forwardFromDeg: this.views.length ? this.views[this.views.length - 1].angleDeg : null,
+      })?.yawDeg ?? null;
     } else {
       yaw = worldYaw(frame)?.yawDeg ?? null;
     }
-    if (yaw != null) { this.lastYaw = yaw; this.lastSeen = tMs; }
+    if (yaw != null) {
+      if (recent && dt > 0) {
+        const v = Math.max(-0.25, Math.min(0.25, angleDiff(yaw, this.lastYaw!) / dt));
+        this.velocity = this.velocity * 0.6 + v * 0.4;
+      }
+      this.lastYaw = yaw; this.lastSeen = tMs;
+    }
     const delta = yaw != null ? angleDiff(target, yaw) : null;
 
     // Trọn người trong khung?

@@ -1,5 +1,6 @@
 import { LM } from './landmarks.js';
 import { DEG, ellipsePerimeter } from './math.js';
+import type { GuideState } from './capture.js';
 import type { CapturedView, Landmark, PoseFrame } from './types.js';
 
 /**
@@ -256,4 +257,41 @@ export function renderViews(body: SyntheticBody, angles: number[], opts: RenderO
     const err = opts.angleNoiseDeg ? (rand() * 2 - 1) * opts.angleNoiseDeg : 0;
     return { angleDeg: a, targetDeg: a, frame: renderView(body, a + err, { ...opts, seed: (opts.seed ?? 1) + i * 101 }) };
   });
+}
+
+/**
+ * Người giả lập làm theo lời nhắc: xoay khi được bảo xoay, đứng yên khi đang giữ.
+ * Dùng để thử toàn bộ luồng mà không cần camera.
+ */
+export class SimPerson {
+  yaw = 0;
+  private sway = 0;
+  private pause = 0;
+  private t = 0;
+  readonly body: SyntheticBody;
+
+  constructor(params: SyntheticBodyParams = {}) {
+    this.body = createBody({ armAbductionDeg: 40, ...params });
+  }
+
+  step(dtMs: number, last: Pick<GuideState, 'captured' | 'hint' | 'deltaDeg'> | null): PoseFrame {
+    this.t += dtMs;
+    const dt = dtMs / 1000;
+    if (last?.captured) this.pause = 700;
+    if (this.pause > 0) this.pause -= dtMs;
+    else if (last && last.deltaDeg != null && last.hint !== 'hold_still' && (last.hint === 'turn_left' || last.hint === 'turn_right' || Math.abs(last.deltaDeg) > 5)) {
+      // Xoay nhanh khi còn xa, chậm lại khi gần đúng góc (như người thật nhìn vòng chỉ dẫn).
+      const speed = Math.abs(last.deltaDeg) > 20 ? 75 : 20;
+      this.yaw += Math.sign(last.deltaDeg) * Math.min(Math.abs(last.deltaDeg), speed * dt);
+    }
+    // Lắc nhẹ như người thật.
+    this.sway = Math.sin(this.t / 700) * 1.2;
+    return renderView(this.body, this.yaw + this.sway, {
+      width: 360, height: 480,
+      edgeNoisePx: 0.6, landmarkNoisePx: 0.4,
+      swapLabelsWhenBack: true,
+      offsetX: Math.sin(this.t / 1900) * 3,
+      seed: Math.round(this.t),
+    });
+  }
 }

@@ -74,3 +74,27 @@ describe('CaptureController', () => {
     expect(c.capturedViews).toHaveLength(1);
   });
 });
+
+describe('Toàn bộ luồng với người giả lập làm theo lời nhắc', () => {
+  for (const heightCm of [152, 165, 181]) {
+    it(`chụp đủ 8 góc và đo đúng (cao ${heightCm} cm)`, async () => {
+      const { measureBody, isMeasureError } = await import('../src/index.js');
+      const c = new CaptureController();
+      const p = new synthetic.SimPerson({ heightCm });
+      let last: GuideState | null = null, t = 0, maxErr = 0;
+      while (!c.done && t < 60000) {
+        t += 66;
+        last = c.update(p.step(66, last), t);
+        if (last.yawDeg != null && c.calibration) maxErr = Math.max(maxErr, Math.abs(angleDiff(last.yawDeg, p.yaw)));
+      }
+      expect(c.done).toBe(true);
+      expect(t).toBeLessThan(45000);
+      expect(maxErr).toBeLessThan(8);
+      const r = measureBody(c.capturedViews, { heightCm });
+      if (isMeasureError(r)) throw new Error(r.error);
+      expect(Math.abs(r.measurements.waist! / p.body.p.waist - 1)).toBeLessThan(0.03);
+      expect(Math.abs(r.measurements.hip! / p.body.p.hip - 1)).toBeLessThan(0.03);
+      expect(Math.abs(r.measurements.chest! / p.body.p.chest - 1)).toBeLessThan(0.03);
+    });
+  }
+});

@@ -91,6 +91,13 @@ export interface EstimateYawOptions {
   priorDeg?: number | null;
   /** Độ lệch chuẩn của "prior" (độ). Nhỏ thì bám prior chặt hơn. */
   priorSigmaDeg?: number;
+  /** Hướng khách được yêu cầu xoay tới (góc mục tiêu): ưu tiên nhẹ phía này khi còn mơ hồ. */
+  biasTowardDeg?: number | null;
+  /**
+   * Góc đã chụp gần nhất. Khách được hướng dẫn xoay một chiều (sang trái, góc tăng), nên góc
+   * nằm lùi sau góc này là ít khả năng. Giúp phân biệt 85° với 95° khi đứng nghiêng.
+   */
+  forwardFromDeg?: number | null;
 }
 
 /**
@@ -128,9 +135,15 @@ export function estimateYaw(frame: PoseFrame, calib: YawCalibration | null, opts
   for (const cand of cands) {
     const cosS = Math.cos(cand * DEG), sinS = Math.sin(cand * DEG);
     let cost = 0;
-    if (prior != null) cost += (angleDiff(cand, prior) / sigma) ** 2;
+    // Chặn trên để tín hiệu mạnh (mặt, độ sâu) vẫn kéo lại được khi lỡ bám sai nhánh.
+    if (prior != null) cost += Math.min(2, (angleDiff(cand, prior) / sigma) ** 2);
+    if (opts.forwardFromDeg != null) {
+      const back = -angleDiff(cand, opts.forwardFromDeg) - 3;
+      if (back > 0) cost += 0.8 * Math.min(1, back / 10);
+    }
+    if (opts.biasTowardDeg != null) cost += 0.15 * (Math.abs(angleDiff(cand, opts.biasTowardDeg)) / 180);
     // Mặt nhìn thấy -> nửa trước; không thấy -> nửa sau.
-    cost += 0.5 * Math.max(0, -faceScore * Math.sign(cosS)) * Math.min(1, Math.abs(cosS) * 3);
+    cost += 0.8 * Math.max(0, -faceScore * Math.sign(cosS)) * Math.min(1, Math.abs(cosS) * 3);
     // Bên nào gần camera hơn.
     cost += 1.0 * Math.max(0, -sideScore * Math.sign(sinS)) * Math.min(1, Math.abs(sinS) * 3);
     if (cost < bestCost - 1e-9) { second = bestCost; bestCost = cost; best = cand; }
