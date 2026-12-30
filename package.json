@@ -1,0 +1,19 @@
+{
+  "name": "fitsize",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Đo số đo cơ thể và gợi ý size từ camera bằng MediaPipe",
+  "workspaces": [
+    "packages/*",
+    "apps/scan-web"
+  ],
+  "scripts": {
+    "build": "npm run build -w @fitsize/measure-core && npm run build -w @fitsize/scan-web",
+    "test": "npm test -w @fitsize/measure-core",
+    "typecheck": "npm run typecheck -w @fitsize/measure-core && npm run typecheck -w @fitsize/scan-web",
+    "dev": "npm run dev -w @fitsize/scan-web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
