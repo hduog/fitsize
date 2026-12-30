@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+# Tài nguyên MediaPipe tải về khi cài đặt (không commit)
+apps/scan-web/public/mediapipe/
