@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Đo số đo bằng camera</title>
-<meta name="claude:search" content="Trang quét cơ thể để đo số đo quần áo bằng camera. Khách nhập chiều cao, đứng trước camera rồi xoay lần lượt 8 góc theo vòng chỉ dẫn; trang tự chụp khi đứng đúng góc và đứng yên, sau đó tính vòng ngực, eo, hông, vóc dáng và gợi ý size. Có chế độ người giả lập để thử không cần camera.">
+<meta name="claude:search" content="Trang quét cơ thể để đo số đo quần áo bằng camera, phong cách tạp chí thời trang đen trắng với điểm nhấn hồng. Khách nhập chiều cao, đứng trước camera rồi xoay lần lượt 8 góc theo vòng chỉ dẫn; trang tự chụp khi đứng đúng góc và đứng yên, sau đó tính vòng ngực, eo, hông, vóc dáng và gợi ý size như một thẻ size. Có chế độ người giả lập để thử không cần camera.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap">
 </head>
 <body>
 <header class="bar">
@@ -17,10 +18,11 @@
 <main>
   <!-- Bước 1: chuẩn bị -->
   <section id="setup" class="screen">
-    <div class="setup-grid">
-      <div>
-        <h1>Đứng trước camera, xoay 8 góc, có số đo</h1>
-        <p class="lead">Trang tự chụp khi bạn đứng đúng góc và đứng yên khoảng một giây, rồi ghép bóng người từ 8 phía để tính vòng ngực, eo, hông.</p>
+    <div class="hero">
+      <div class="hero-text">
+        <p class="kicker">Phòng thử đồ tại nhà</p>
+        <h1>Số đo chuẩn, <em>chọn size</em> như ý</h1>
+        <p class="lead">Đứng trước camera và xoay một vòng 8 góc. Trang tự chụp khi bạn đứng đúng góc, rồi ghép bóng người từ mọi phía để tính vòng ngực, eo, hông và gợi ý size.</p>
         <ol class="steps">
           <li><b>Dựng điện thoại cố định</b> ngang hông, cách 2 tới 3 mét, thấy trọn từ đầu tới chân.</li>
           <li><b>Mặc đồ ôm sát</b>, buộc tóc gọn, nền phía sau càng trơn càng tốt.</li>
@@ -28,7 +30,19 @@
           <li><b>Xoay sang trái của bạn</b> mỗi lần một góc theo lời nhắc, nghe tiếng bíp thì xoay tiếp.</li>
         </ol>
       </div>
+      <div class="hero-art">
+        <svg class="figure" viewBox="0 0 320 530" role="img" aria-label="Hình minh hoạ dáng người với ba vòng đo ngực, eo, hông và vòng 8 góc xoay dưới chân">
+          <ellipse cx="150" cy="500" rx="90" ry="18" class="fig-ring"/>
+          <circle cx="150.0" cy="518.0" r="5" class="fig-dot on"/><circle cx="213.6" cy="512.7" r="3.5" class="fig-dot on"/><circle cx="240.0" cy="500.0" r="3.5" class="fig-dot on"/><circle cx="213.6" cy="487.3" r="3.5" class="fig-dot"/><circle cx="150.0" cy="482.0" r="3.5" class="fig-dot"/><circle cx="86.4" cy="487.3" r="3.5" class="fig-dot"/><circle cx="60.0" cy="500.0" r="3.5" class="fig-dot"/><circle cx="86.4" cy="512.7" r="3.5" class="fig-dot"/>
+          <path d="M206 122L218 170L232 222L242 262L246 280" class="fig-arm-out"/><path d="M94 122L82 170L68 222L58 262L54 280" class="fig-arm-out"/><path d="M206 122L218 170L232 222L242 262L246 280" class="fig-arm"/><path d="M94 122L82 170L68 222L58 262L54 280" class="fig-arm"/>
+          <path d="M103 152 A47 8 0 0 1 197 152" class="tape back t-chest"/><path d="M117 208 A33 8 0 0 1 183 208" class="tape back t-waist"/><path d="M99 262 A51 8 0 0 1 201 262" class="tape back t-hip"/>
+          <path d="M150.0 86.0C153.0 86.0 156.7 89.0 159.0 92.0C161.3 95.0 156.8 100.3 164.0 104.0C171.2 107.7 194.7 110.7 202.0 114.0C209.3 117.3 208.3 118.0 208.0 124.0C207.7 130.0 202.3 142.7 200.0 150.0C197.7 157.3 196.3 160.3 194.0 168.0C191.7 175.7 188.2 188.7 186.0 196.0C183.8 203.3 181.0 206.0 181.0 212.0C181.0 218.0 183.2 224.3 186.0 232.0C188.8 239.7 195.7 250.7 198.0 258.0C200.3 265.3 200.7 269.0 200.0 276.0C199.3 283.0 196.3 287.7 194.0 300.0C191.7 312.3 188.3 334.7 186.0 350.0C183.7 365.3 182.0 380.3 180.0 392.0C178.0 403.7 175.3 407.0 174.0 420.0C172.7 433.0 173.0 458.0 172.0 470.0C171.0 482.0 167.0 486.7 168.0 492.0C169.0 497.3 179.3 500.0 178.0 502.0C176.7 504.0 163.8 504.7 160.0 504.0C156.2 503.3 155.7 503.7 155.0 498.0C154.3 492.3 155.5 483.0 156.0 470.0C156.5 457.0 158.0 438.3 158.0 420.0C158.0 401.7 157.0 378.0 156.0 360.0C155.0 342.0 153.0 321.0 152.0 312.0C151.0 303.0 150.7 306.0 150.0 306.0C149.3 306.0 149.0 303.0 148.0 312.0C147.0 321.0 145.0 342.0 144.0 360.0C143.0 378.0 142.0 401.7 142.0 420.0C142.0 438.3 143.5 457.0 144.0 470.0C144.5 483.0 145.7 492.3 145.0 498.0C144.3 503.7 143.8 503.3 140.0 504.0C136.2 504.7 123.3 504.0 122.0 502.0C120.7 500.0 131.0 497.3 132.0 492.0C133.0 486.7 129.0 482.0 128.0 470.0C127.0 458.0 127.3 433.0 126.0 420.0C124.7 407.0 122.0 403.7 120.0 392.0C118.0 380.3 116.3 365.3 114.0 350.0C111.7 334.7 108.3 312.3 106.0 300.0C103.7 287.7 100.7 283.0 100.0 276.0C99.3 269.0 99.7 265.3 102.0 258.0C104.3 250.7 111.2 239.7 114.0 232.0C116.8 224.3 119.0 218.0 119.0 212.0C119.0 206.0 116.2 203.3 114.0 196.0C111.8 188.7 108.3 175.7 106.0 168.0C103.7 160.3 102.3 157.3 100.0 150.0C97.7 142.7 92.3 130.0 92.0 124.0C91.7 118.0 90.7 117.3 98.0 114.0C105.3 110.7 128.8 107.7 136.0 104.0C143.2 100.3 138.7 95.0 141.0 92.0C143.3 89.0 147.0 86.0 150.0 86.0Z" class="fig-body"/>
+          <ellipse cx="150" cy="56" rx="21" ry="26" class="fig-body"/>
+          <path d="M103 152 A47 8 0 0 0 197 152" class="tape t-chest"/><line x1="201" y1="152" x2="228" y2="152" class="lead-line"/><text x="232" y="156" class="fig-label">Vòng ngực</text><path d="M117 208 A33 8 0 0 0 183 208" class="tape t-waist"/><line x1="187" y1="208" x2="228" y2="208" class="lead-line"/><text x="232" y="212" class="fig-label">Vòng eo</text><path d="M99 262 A51 8 0 0 0 201 262" class="tape t-hip"/><line x1="205" y1="262" x2="228" y2="262" class="lead-line"/><text x="232" y="266" class="fig-label">Vòng hông</text>
+        </svg>
+      </div>
       <form id="setupForm" class="panel">
+        <p class="panel-title">Thông tin của bạn</p>
         <label>Chiều cao (cm)
           <input id="height" type="number" inputmode="decimal" min="100" max="230" step="0.5" value="165" required>
         </label>
@@ -77,12 +91,18 @@
   <!-- Bước 3: kết quả -->
   <section id="result" class="screen hide">
     <div class="result-head">
-      <div>
-        <h2 id="sizeTitle">Size gợi ý</h2>
-        <p id="sizeNote" class="lead"></p>
+      <div class="size-tag" aria-live="polite">
+        <span class="tag-hole" aria-hidden="true"></span>
+        <p class="tag-label">Size gợi ý</p>
+        <p class="tag-size" id="sizeTitle">–</p>
       </div>
-      <div class="row">
-        <button id="againBtn" type="button" class="primary">Quét lại</button>
+      <div class="result-intro">
+        <p class="kicker">Kết quả của bạn</p>
+        <h2>Bộ số đo <em>của riêng bạn</em></h2>
+        <p id="sizeNote" class="lead"></p>
+        <div class="row">
+          <button id="againBtn" type="button" class="primary">Quét lại</button>
+        </div>
       </div>
     </div>
     <div id="warnings" class="warnings"></div>
@@ -117,7 +137,7 @@
     <details class="calib">
       <summary>So với thước dây (để hiệu chỉnh)</summary>
       <p class="sub">Nhập số đo thật bằng thước dây để xem chênh lệch. Dữ liệu này giúp chỉnh thuật toán sau này.</p>
-      <div class="tape">
+      <div class="tape-inputs">
         <label>Ngực <input id="tapeChest" type="number" inputmode="decimal" step="0.5"></label>
         <label>Eo <input id="tapeWaist" type="number" inputmode="decimal" step="0.5"></label>
         <label>Hông <input id="tapeHip" type="number" inputmode="decimal" step="0.5"></label>
@@ -131,6 +151,7 @@
     </details>
   </section>
 </main>
+<footer class="foot"><span class="brand">fitsize</span><span>Ảnh chỉ được xử lý trên máy của bạn.</span></footer>
 <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

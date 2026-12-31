@@ -235,7 +235,7 @@ import { Voice } from './voice';
     const chart = currentChart();
     const ranked = recommendSize(m, chart, garment);
     const best = ranked[0];
-    $('sizeTitle').replaceChildren(document.createTextNode('Size gợi ý: '), Object.assign(document.createElement('span'), { textContent: best ? best.size : '–' }));
+    $('sizeTitle').textContent = best ? best.size : '–';
     const fitWords = { tight: 'hơi chật', loose: 'hơi rộng', ok: 'vừa' } as const;
     const notes = best ? (Object.entries(best.fit) as [keyof typeof LABELS, 'tight' | 'ok' | 'loose'][])
       .filter(([, f]) => f !== 'ok')

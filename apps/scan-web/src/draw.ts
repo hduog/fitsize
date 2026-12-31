@@ -1,6 +1,6 @@
 import { SKELETON_EDGES, type LevelSample, type PoseFrame, type SectionResult } from '@fitsize/measure-core';
 
-export const COLORS: Record<string, string> = { chest: '#ff4f00', waist: '#1f7ae0', hip: '#8a4dff', thigh: '#14a06b' };
+export const COLORS: Record<string, string> = { chest: '#e4407a', waist: '#2f5bea', hip: '#c08a2e', thigh: '#2f8f6b' };
 
 /** Tô mặt nạ người lên ảnh (dùng cho người giả lập: vẽ bóng xám). */
 export function drawMaskImage(ctx: CanvasRenderingContext2D, frame: PoseFrame): void {
@@ -24,7 +24,7 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, frame: PoseFrame | nu
   if (opts.tint && frame.mask) {
     const m = frame.mask;
     const img = ctx.getImageData(0, 0, m.width, m.height);
-    const [r, g, b] = opts.ok ? [20, 160, 107] : [255, 79, 0];
+    const [r, g, b] = opts.ok ? [47, 143, 107] : [228, 64, 122];
     for (let i = 0; i < m.data.length; i++) {
       if (!m.data[i]) continue;
       img.data[i * 4] = img.data[i * 4] * 0.72 + r * 0.28;
@@ -43,7 +43,7 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, frame: PoseFrame | nu
     ctx.lineTo(lm[b].x, lm[b].y);
   }
   ctx.stroke();
-  ctx.fillStyle = '#ff4f00';
+  ctx.fillStyle = '#e4407a';
   for (const i of [0, 11, 12, 23, 24, 27, 28]) {
     ctx.beginPath();
     ctx.arc(lm[i].x, lm[i].y, ctx.lineWidth * 1.6, 0, Math.PI * 2);
